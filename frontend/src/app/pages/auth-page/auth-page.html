@@ -1,0 +1,68 @@
+<header class="landing-bar">
+  <div class="landing-bar-inner">
+    <span class="logo logo-large">cryptobook</span>
+  </div>
+</header>
+
+<div class="landing">
+  <section class="landing-intro">
+    <h1>CryptoBook, mesajlarınızı yalnızca muhatabınızın okuyabilmesini sağlar.</h1>
+    <ul class="feature-list">
+      <li>
+        <strong>RSA anahtar çifti</strong>
+        <span>Kayıt olduğunuzda size özel açık/gizli anahtar çifti sıfırdan yazılmış RSA ile üretilir.</span>
+      </li>
+      <li>
+        <strong>İkiliye özel AES-128</strong>
+        <span>Her sohbet ikilisi (A-B, A-C, B-C) kendi AES-128 anahtarını kullanır; her mesajda yeni rastgele IV üretilir.</span>
+      </li>
+      <li>
+        <strong>3. kişi yalnızca şifreli görür</strong>
+        <span>Dahil olmadığınız ikililerin mesajları sağdaki ağ izleme panelinde yalnızca şifreli (Hex/Base64) görünür.</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="auth-card">
+    <div class="auth-tabs">
+      <button type="button" [class.active]="mode() === 'login'" (click)="switchMode('login')">Giriş Yap</button>
+      <button type="button" [class.active]="mode() === 'register'" (click)="switchMode('register')">Kayıt Ol</button>
+    </div>
+
+    <form (ngSubmit)="submit()" class="auth-form">
+      <label>
+        Kullanıcı adı
+        <input name="username" [(ngModel)]="username" autocomplete="username" maxlength="50" placeholder="örn. user_a" />
+      </label>
+      <label>
+        Parola
+        <input
+          name="password"
+          type="password"
+          [(ngModel)]="password"
+          [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+          maxlength="128"
+        />
+      </label>
+      @if (mode() === 'register') {
+        <label>
+          Parola (tekrar)
+          <input name="passwordRepeat" type="password" [(ngModel)]="passwordRepeat" autocomplete="new-password" maxlength="128" />
+        </label>
+        <p class="hint">En az 6 karakter. Parola sunucuda yalnızca SHA-256 + tuz ile özetlenmiş hâlde saklanır.</p>
+      }
+
+      @if (error()) {
+        <p class="form-error">{{ error() }}</p>
+      }
+
+      <button type="submit" class="btn btn-primary btn-block" [class.btn-green]="mode() === 'register'" [disabled]="busy()">
+        @if (busy()) {
+          {{ mode() === 'register' ? 'RSA anahtar çifti üretiliyor…' : 'Giriş yapılıyor…' }}
+        } @else {
+          {{ mode() === 'register' ? 'Kayıt Ol' : 'Giriş Yap' }}
+        }
+      </button>
+    </form>
+  </section>
+</div>

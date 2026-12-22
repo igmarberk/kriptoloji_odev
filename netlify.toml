@@ -1,0 +1,24 @@
+# =============================================================================
+# Netlify (README2 - 3. Adım 1): Angular frontend
+# API adresi: frontend/src/environments/environment.prod.ts
+# =============================================================================
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "dist/frontend/browser"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Tek sayfalık uygulama: bilinmeyen yollar index.html'e düşer.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "same-origin"

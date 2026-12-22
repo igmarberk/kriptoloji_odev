@@ -1,0 +1,76 @@
+@if (partner(); as partner) {
+  <section class="card chat">
+    <header class="chat-header">
+      <span class="avatar" [style.background]="color(partner.username)">{{ letter(partner.username) }}</span>
+      <div class="chat-header-text">
+        <div class="chat-title">{{ partner.username }} ile özel sohbet</div>
+        <div class="muted small">
+          AES-128-CBC · her mesajda rastgele IV ·
+          @if (sessionId()) {
+            oturum <span class="mono">{{ sessionId()!.slice(0, 8) }}</span>
+          } @else {
+            ilk mesajla ikiliye özel anahtar üretilecek
+          }
+        </div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" [checked]="showCiphertext()" (change)="showCiphertext.set(!showCiphertext())" />
+        Şifreli hâli de göster
+      </label>
+    </header>
+
+    <div class="chat-messages" #scroller>
+      @if (loading()) {
+        <p class="muted center">Sohbet yükleniyor…</p>
+      }
+      @for (message of messages(); track message.id) {
+        <div class="bubble-row" [class.mine]="message.is_mine">
+          <div class="bubble" [class.bubble-mine]="message.is_mine">
+            @if (message.decrypted) {
+              <div class="bubble-text">{{ message.text }}</div>
+            } @else {
+              <div class="bubble-text muted">[Mesaj çözülemedi]</div>
+            }
+            @if (showCiphertext()) {
+              <div class="bubble-cipher">
+                <div><strong>IV:</strong> <span class="mono">{{ message.iv }}</span></div>
+                <div><strong>Şifreli:</strong> <span class="mono">{{ message.ciphertext }}</span></div>
+              </div>
+            }
+            <div class="bubble-meta">{{ message.sender.username }} · {{ date(message.created_at) }}</div>
+          </div>
+        </div>
+      } @empty {
+        @if (!loading()) {
+          <p class="muted center">Henüz mesaj yok. İlk mesajı gönderdiğinizde bu ikiliye özel AES-128 anahtarı üretilir.</p>
+        }
+      }
+    </div>
+
+    @if (error()) {
+      <p class="form-error padded">{{ error() }}</p>
+    }
+
+    <form class="composer" (ngSubmit)="send()">
+      <textarea
+        name="draft"
+        rows="2"
+        [(ngModel)]="draft"
+        (keydown)="onKeydown($event)"
+        placeholder="{{ partner.username }} kullanıcısına şifreli mesaj yazın… (Enter: gönder)"
+        maxlength="2000"
+      ></textarea>
+      <button type="submit" class="btn btn-primary" [disabled]="sending()">
+        {{ sending() ? 'Şifreleniyor…' : 'Gönder' }}
+      </button>
+    </form>
+  </section>
+} @else {
+  <section class="card empty-state">
+    <h2>Bir sohbet seçin</h2>
+    <p class="muted">
+      Soldaki kişiler listesinden birini seçerek özel sohbet başlatın. Mesajlarınız yalnızca siz ve
+      muhatabınız tarafından çözülebilir.
+    </p>
+  </section>
+}

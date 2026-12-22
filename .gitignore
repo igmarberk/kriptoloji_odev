@@ -1,0 +1,15 @@
+# Gizli değerler ve yerel çalışma dosyaları
+.env
+*.env.local
+logs/
+__pycache__/
+*.pyc
+*.sqlite3
+.venv/
+venv/
+
+# Frontend derleme çıktıları ve bağımlılıklar
+node_modules/
+frontend/dist/
+frontend/.angular/
+

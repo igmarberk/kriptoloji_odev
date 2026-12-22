@@ -1,0 +1,8 @@
+# Uygulama altyapısı. Kriptografi için HİÇBİR paket yoktur; tüm şifreleme
+# crypto_engine/ altında yalnızca Python standart kütüphanesiyle yazılmıştır.
+Django>=6.0,<6.1
+djangorestframework>=3.16
+django-cors-headers>=4.9
+psycopg[binary]>=3.2
+# Canlı ortam (Render/Railway) WSGI sunucusu. Yerelde runserver yeterlidir.
+gunicorn>=23.0
